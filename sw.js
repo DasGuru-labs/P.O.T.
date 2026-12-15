@@ -3,8 +3,8 @@
 //   wait up to 4 seconds, otherwise use the saved copy so the app still opens at the gym.
 // - Safari shows a blank page if a service worker hands it a redirected response
 //   (GitHub redirects /P.O.T. to /P.O.T./), so redirected responses are rebuilt as plain ones.
-const CACHE = 'pot-v89';
-const CORE = ['./index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'pot-v90';
+const CORE = ['./index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))));

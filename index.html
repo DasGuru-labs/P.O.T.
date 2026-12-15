@@ -557,7 +557,7 @@ input,select,textarea{font-size:max(16px,1em)}
 <script>
 /* ---------- Exercise library ---------- */
 // [id, name, category, muscles (primary first), equipment needed, flags: c=compound u=one side at a time t=timed f=to failure]
-const APP_VERSION = '2026.11.04-a';
+const APP_VERSION = '2026.12.15-a';
 const LIB_RAW = [
  // Lats / back
  ['latpd_close','Lat pulldown (close neutral grip)','mach','lats bi','cable','c'],
@@ -2950,6 +2950,27 @@ render();
 if(MIGRATED) setTimeout(()=>toast('Loaded your updated 16-day list'),400);
 setTimeout(()=>{ const sel=document.querySelector('.chipday.sel'); if(sel) sel.scrollIntoView({inline:'center',block:'nearest'}) },50);
 initSync();
+/* ---------- Android Back gesture ----------
+   Android's Back gesture would otherwise close the whole app. Here it closes an open sheet first,
+   then leaves the workout screen or another tab for Train, and only then lets Android leave the app.
+   While a manual log is open it asks you to use Save or Cancel, so nothing typed is lost. */
+if(window.POT_STANDALONE && /Android/i.test(navigator.userAgent)){
+  let armed=false;
+  const canBack=()=> !!ui.sheet || ui.mode==='manual' || ui.mode==='log' || (ui.tab && ui.tab!=='train') || (ui.mode!=='log' && ui.viewDay!=null && !A);
+  const arm=()=>{ if(!armed && canBack()){ try{ history.pushState({potBack:1},''); armed=true }catch(e){} } };
+  window.addEventListener('popstate',()=>{
+    armed=false;
+    if(drag) endDrag();
+    if(ui.sheet){ closeSheet() }
+    else if(ui.mode==='manual'){ toast('Use Save or Cancel to leave this log') }
+    else if(ui.mode==='log' && A){ ui.mode='overview'; ui.tab='train'; ui.viewDay=A.dayIdx; render(); window.scrollTo(0,0) }
+    else if(ui.tab && ui.tab!=='train'){ stopScan(); ui.tab='train'; ui.editDay=null; render(); window.scrollTo(0,0) }
+    else if(ui.viewDay!=null && !A){ ui.viewDay=null; ui.editDay=null; render() }
+    arm();
+  });
+  document.addEventListener('click',()=>setTimeout(arm,0),true);
+  setTimeout(arm,0);
+}
 if(window.POT_STANDALONE){
   try{ if('serviceWorker' in navigator){
     const hadController = !!navigator.serviceWorker.controller; let reloading=false;
